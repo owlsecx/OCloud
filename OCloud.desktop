@@ -1,0 +1,14 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OCloud
+GenericName=Cloud Evidence Collector
+Comment=Cloud forensics — Takeout, iCloud, EXIF, WhatsApp, KML timelines
+Exec=x-terminal-emulator -e bash -c "/usr/bin/OCloud; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=OForensics;
+Keywords=OCloud;owlsec;security;forensics;cloud;
+StartupNotify=true
