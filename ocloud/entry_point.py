@@ -13,7 +13,7 @@ from .report_export import _google_analyser, _icloud_analyser, _photo_analyser, 
 def main():
     p = argparse.ArgumentParser(
         prog="OCloud",
-        description="OCloud — Cloud Evidence Collector v2.0 — owlsec.org"
+        description="OCloud — Cloud Evidence Collector v1.0 — owlsec.org"
     )
     p.add_argument("-g", "--google", help="Analyse Google Takeout ZIP")
     p.add_argument("-i", "--icloud", help="Analyse iCloud backup folder")

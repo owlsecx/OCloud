@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ocloud"
-version = "2.0"
+version = "1.0"
 description = "Cloud evidence collector — Google Takeout & iCloud analysis, photo EXIF, timeline, device profiling, WhatsApp export and KML/GPS export"
 readme = "README.md"
 requires-python = ">=3.8"

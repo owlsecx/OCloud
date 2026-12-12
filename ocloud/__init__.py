@@ -4,7 +4,7 @@
 # export parsing, KML/GPS export and cloud-export auto-detection.
 # Standard library core; PIL / exifread used when available.
 
-__version__ = "2.0"
+__version__ = "1.0"
 __author__  = "khaled.s.haddad"
 __website__ = "owlsec.org"
 __license__ = "GPL-3.0"
