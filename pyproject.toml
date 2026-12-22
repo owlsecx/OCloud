@@ -8,7 +8,7 @@ version = "1.0"
 description = "Cloud evidence collector — Google Takeout & iCloud analysis, photo EXIF, timeline, device profiling, WhatsApp export and KML/GPS export"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["forensics", "cloud", "takeout", "icloud", "exif", "whatsapp", "timeline", "owlsec"]
 classifiers = [
