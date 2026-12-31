@@ -4,7 +4,7 @@ import os
 
 from .colors import C, color
 from .helpers import print_header
-from .report_export import _timeline_builder
+from .report_export import _timeline_builder, export_report
 
 def module_timeline():
     print_header("Unified Evidence Timeline")
@@ -14,9 +14,13 @@ def module_timeline():
         C.CYAN
     )).strip().strip('"')
 
-    events = _timeline_builder.build(
-        extra if extra and os.path.isdir(extra) else ""
-    )
+    if extra and not os.path.isdir(extra):
+        print(color("  [✘] Not a directory: " + extra, C.RED))
+        return
+    _timeline_builder.unread = 0
+    events = _timeline_builder.build(extra)
+    if _timeline_builder.unread:
+        print(color(f"  [!] {_timeline_builder.unread} file(s) could not be looked at.", C.YELLOW))
 
     if not events:
         print(color("  [!] No events collected yet. Run other modules first.",
@@ -32,7 +36,7 @@ def module_timeline():
 
     print()
     choice = input(color(
-        "  [?] Export timeline? [J]SON / [C]SV / [N]o: ", C.YELLOW
+        "  [?] Export timeline? [J]SON / [C]SV / [H]TML / [N]o: ", C.YELLOW
     )).strip().upper()
-    if choice in ("J", "C"):
-        _timeline_builder.export_timeline(events, choice)
+    if choice in ("J", "C", "H"):
+        export_report(events, choice, "timeline")

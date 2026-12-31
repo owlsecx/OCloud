@@ -3,9 +3,9 @@ from __future__ import annotations
 import os
 import zipfile
 
-from .colors import C, color
-from .helpers import print_header, section
-from .report_export import _device_profiler
+from .colors import C, color, plain
+from .helpers import notes, print_header, section
+from .report_export import _device_profiler, ask_export, remember
 
 def module_devices():
     print_header("Device Profiler — Extract Identifiers from Evidence")
@@ -50,10 +50,10 @@ def _print_device_profile(devices: dict):
               color(count_str.ljust(12), C.DIM))
         for val in values[:5]:
             print("  " + color("│", C.YELLOW) + "      " +
-                  color("→ " + str(val)[:65], C.WHITE))
+                  color("→ " + plain(val), C.WHITE))
         if len(values) > 5:
             print("  " + color("│", C.YELLOW) + "      " +
-                  color("  ... " + str(len(values) - 5) + " more", C.DIM))
+                  color("  ... " + str(len(values) - 5) + " more in the report", C.DIM))
     if not any_found:
         print("  " + color("│", C.YELLOW) + "  " +
               color("[!] No identifiers found.", C.YELLOW))

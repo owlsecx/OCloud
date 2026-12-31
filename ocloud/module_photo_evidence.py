@@ -1,13 +1,10 @@
 from __future__ import annotations
 
-import csv
-import datetime
-import json
 import os
 
-from .colors import C, color
-from .helpers import print_header, row, section
-from .report_export import _photo_analyser, _session
+from .colors import C, color, plain
+from .helpers import notes, print_header, row, section
+from .report_export import _photo_analyser, export_report, remember
 
 def module_photos():
     print_header("Photo Evidence — EXIF Metadata Extractor")
@@ -16,14 +13,16 @@ def module_photos():
         print(color("  [✘] Not a directory: " + path, C.RED))
         return
 
-    results = _photo_analyser.analyse_folder(path)
-
+    print(color(f"  [*] {len(_photo_analyser.images(path))} image(s) to scan...", C.DIM))
+    result  = photo_result(path)
+    results = result["images"]
     if not results:
-        print(color("  [!] No EXIF data found in images.", C.YELLOW))
+        print(color("  [!] No readable image in this folder.", C.YELLOW))
+        notes(result["not_covered"])
         return
 
     gps_photos     = [r for r in results if r.get("gps_lat") is not None]
-    stripped_count = sum(1 for r in results if r.get("stripped"))
+    stripped_count = sum(1 for r in results if not r["has_exif"])
     cameras: dict  = {}
     for r in results:
         model = r.get("camera_model", "").strip()
@@ -33,14 +32,14 @@ def module_photos():
     section("Photo Evidence Summary")
     row("Images Scanned",    str(len(results)))
     row("With GPS Data",     str(len(gps_photos)))
-    row("Stripped Metadata", str(stripped_count))
+    row("Without Metadata",  str(stripped_count))
     row("Unique Cameras",    str(len(cameras)))
 
     if cameras:
         section("Camera / Device Models")
         for model, count in sorted(cameras.items(), key=lambda x: -x[1]):
             print("  " + color("│", C.YELLOW) + "  " +
-                  color(model[:45].ljust(45), C.WHITE) +
+                  color(plain(model)[:45].ljust(45), C.WHITE) +
                   " " + color(str(count) + " photo(s)", C.DIM))
 
     if gps_photos:
@@ -51,7 +50,7 @@ def module_photos():
               color("DATE", C.DIM))
         print(color("  " + "─" * 75, C.DIM))
         for r in gps_photos[:10]:
-            fname  = r["file"][:33].ljust(35)
+            fname  = plain(r["file"])[:33].ljust(35)
             coords = r["gps_str"][:22].ljust(24)
             date   = r.get("datetime", "")[:19]
             print("  " + color("│", C.YELLOW) + "  " +
@@ -60,36 +59,26 @@ def module_photos():
                   color(date, C.DIM))
 
     if stripped_count > 0:
-        section("Stripped Metadata Warning")
+        section("Pictures without Metadata")
         print("  " + color("│", C.YELLOW) + "  " +
-              color("[!] " + str(stripped_count) +
-                    " image(s) have had EXIF metadata removed.", C.YELLOW))
+              color("[i] " + str(stripped_count) + " image(s) carry no EXIF data.", C.WHITE))
         print("  " + color("│", C.YELLOW) + "  " +
-              color("    This may indicate deliberate evidence tampering.", C.DIM))
-
-    _session.extend([{"type": "Photo Evidence", "summary": {
-        "total": len(results), "gps": len(gps_photos),
-        "stripped": stripped_count, "cameras": cameras
-    }}])
+              color("    Usual for screenshots and pictures sent by messengers; it may", C.DIM))
+        print("  " + color("│", C.YELLOW) + "  " +
+              color("    also have been removed. The report names them.", C.DIM))
+    notes(result["not_covered"])
+    remember(result)
 
     print()
-    choice = input(color("  [?] Export GPS data? [J]SON / [C]SV / [N]o: ",
+    choice = input(color("  [?] Export photo data? [J]SON / [C]SV / [H]TML / [N]o: ",
                          C.YELLOW)).strip().upper()
-    if choice in ("J", "C"):
-        ts_str = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        if choice == "J":
-            out = "ocloud_photos_" + ts_str + ".json"
-            with open(out, "w", encoding="utf-8") as f:
-                json.dump(results, f, indent=2, ensure_ascii=False, default=str)
-        else:
-            out = "ocloud_photos_" + ts_str + ".csv"
-            fieldnames = [
-                "file", "datetime", "camera_make", "camera_model",
-                "gps_lat", "gps_lon", "gps_str", "size_kb", "stripped"
-            ]
-            with open(out, "w", newline="", encoding="utf-8") as f:
-                w = csv.DictWriter(f, fieldnames=fieldnames)
-                w.writeheader()
-                for r in results:
-                    w.writerow({k: r.get(k, "") for k in fieldnames})
-        print(color("  [✔] Saved: " + out, C.GREEN))
+    if choice == "C":
+        export_report(results, "C", "photos")
+    elif choice in ("J", "H"):
+        export_report(result, choice, "photos")
+
+def photo_result(path: str) -> dict:
+    images = _photo_analyser.analyse_folder(path)
+    return {"type": "Photo Evidence", "path": path, "images": images, "not_covered": list(_photo_analyser.problems), "summary": {
+        "images": len(images), "with_gps": sum(r["gps_lat"] is not None for r in images),
+        "without_metadata": sum(not r["has_exif"] for r in images)}}

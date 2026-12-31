@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-import os
+import sys
 
-from .colors import C, color
+from .colors import C, color, plain
 
 def clear():
-    os.system("cls" if os.name == "nt" else "clear")
+    if sys.stdout.isatty():
+        print("\033[H\033[2J\033[3J", end="", flush=True)
 
 
 def pause():
@@ -28,4 +29,18 @@ def row(key, val, key_width=18):
     pad = max(key_width - len(str(key)), 1)
     print("  " + color("│", C.YELLOW) + "  " +
           color(str(key) + ":" + " " * pad, C.CYAN) + " " +
-          color(str(val), C.WHITE))
+          color(plain(val), C.WHITE))
+
+def count(label, number):
+    """A line of a summary; nothing found is not an error."""
+    print("  " + color("│", C.YELLOW) + "  " + color(str(label).replace("_", " ").title().ljust(22), C.CYAN) + " " +
+          color(str(number), C.GREEN if number else C.DIM))
+
+def notes(lines):
+    """What the result does not cover."""
+    if lines:
+        section("Not covered by this result")
+        for line in lines[:15]:
+            print("  " + color("│", C.YELLOW) + "  " + color("[!] " + plain(line), C.YELLOW))
+        if len(lines) > 15:
+            print("  " + color("│", C.YELLOW) + "  " + color(f"... {len(lines) - 15} more in the report", C.DIM))

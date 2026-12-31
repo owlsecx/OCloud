@@ -12,8 +12,8 @@ from .module_icloud import module_icloud
 from .module_photo_evidence import module_photos
 from .module_timeline import module_timeline
 from .module_whatsapp_kml_autodetect import module_autodetect, module_kml_export, module_whatsapp
-from .report_export import _session, export_report
-from .safe_zip import _timeline
+from .report_export import _session, ask_export
+from .safe_zip import _timeline, timeline_sort
 
 def main_menu():
     while True:
@@ -69,9 +69,8 @@ def main_menu():
             clear(); banner(); module_autodetect(); pause()
         elif choice == "E":
             if _session:
-                ch = input(color("  [?] Export? [J]SON / [T]XT: ",
-                                 C.YELLOW)).strip().upper()
-                export_report({"type": "OCloud Session", "results": _session}, ch)
+                timeline_sort()
+                ask_export({"type": "OCloud Session", "results": _session, "timeline": list(_timeline)}, "session")
             else:
                 print(color("  [!] No results in session yet.", C.YELLOW))
             pause()

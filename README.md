@@ -4,17 +4,17 @@
 Google Takeout · iCloud backups · photo EXIF · timeline · WhatsApp · KML</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000" alt="Category OForensics"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Python%203.8%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3.8+"/>
-  <img src="https://img.shields.io/badge/Deps-stdlib%20(optional%20Pillow%2C%20exifread)-0a0a0a?style=flat-square&labelColor=b30000" alt="Deps stdlib (optional Pillow, exifread)"/>
-  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python%203.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Deps-stdlib%20(optional%20Pillow%2C%20exifread)-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OCloud/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OCloud/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -56,13 +56,13 @@ workstation that isn't allowed to touch the internet.
 - **Google Takeout analyser** — location history, activity, services.
 - **iCloud backup analyser** — backup contents and artefacts.
 - **Photo EXIF analyser** — camera, timestamps, GPS from images.
-- **Timeline builder** — unify events into a single chronology.
+- **Timeline builder** — unify events into a single chronology, all times in one form (UTC where the export knows it).
 - **Device profiler** — reconstruct device details from the export.
 - **WhatsApp chat export parser** — participants, messages, media references.
 - **KML / GPS export** — turn recovered locations into a KML track.
 - **Cloud-export auto-detect** — classify an unknown export path.
-- **Safe ZIP handling** — zip-slip / zip-bomb guards.
-- **Report export** (JSON) and an interactive TUI.
+- **Safe ZIP handling** — nothing is unpacked to disk, a member is read up to 300 MB; what is left out is named.
+- **Report export** (JSON, text, CSV, self-contained HTML page) and an interactive TUI.
 
 ---
 
@@ -78,7 +78,7 @@ workstation that isn't allowed to touch the internet.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OCloud` from the
-[v1.0 release](https://github.com/owlsecx/OCloud/releases/tag/v1.0):
+[v1.0 release](https://github.com/owlsecx/OCloud/releases/tag/v2.0.0):
 
 ```bash
 chmod +x OCloud
@@ -104,6 +104,8 @@ OCloud --google   takeout.zip -o report.json    # Google Takeout
 OCloud --icloud   /path/to/backup               # iCloud backup
 OCloud --photos   /path/to/images               # photo EXIF
 OCloud --whatsapp chat.txt                      # WhatsApp export
+OCloud --devices  /path/to/export               # IMEI, MAC, phone numbers, accounts
+OCloud --google   takeout.zip --html report.html    # one self-contained page
 OCloud --detect   /path/to/export               # auto-detect export type
 OCloud --version
 ```
@@ -133,7 +135,10 @@ ocloud/entry_point.py
 ocloud/google_takeout_analyser.py
 ocloud/help.py
 ocloud/helpers.py
+ocloud/htmlkit.py
 ocloud/icloud_backup_analyser.py
+ocloud/identity.py
+ocloud/interrupt.py
 ocloud/kml_gps_export.py
 ocloud/main_menu.py
 ocloud/module_device_profiler.py
@@ -142,12 +147,13 @@ ocloud/module_icloud.py
 ocloud/module_photo_evidence.py
 ocloud/module_timeline.py
 ocloud/module_whatsapp_kml_autodetect.py
-ocloud/optional_imports.py
+ocloud/page.py
 ocloud/photo_exif_analyser.py
 ocloud/report_export.py
 ocloud/safe_zip.py
 ocloud/timeline_builder.py
 ocloud/whatsapp_chat_export_parser.py
+ocloud/when.py
 ```
 
 ---
@@ -155,7 +161,7 @@ ocloud/whatsapp_chat_export_parser.py
 ## 🔍 Transparency
 
 OCloud is fully open source: the complete code is in this repository, so you can read
-exactly what it does. **No telemetry, no analytics, no licence check-in.** It uses only the Python standard library (Pillow / exifread are optional).
+exactly what it does. **No telemetry, no analytics, no licence check-in.** It uses only the Python standard library.
 Verify it yourself — read the source.
 
 Release signing, GPL compliance and vulnerability reporting:
