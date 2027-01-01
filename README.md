@@ -78,7 +78,7 @@ workstation that isn't allowed to touch the internet.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OCloud` from the
-[v1.0 release](https://github.com/owlsecx/OCloud/releases/tag/v2.0.0):
+[v2.0.0 release](https://github.com/owlsecx/OCloud/releases/tag/v2.0.0):
 
 ```bash
 chmod +x OCloud
